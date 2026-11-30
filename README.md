@@ -152,12 +152,6 @@ flowchart TD
 
 La aplicación incorpora validaciones de formularios, gestión de estados de carga y error, autenticación, control de stock, prevención de compras duplicadas y manejo de estados de pago.
 
-En la entrega de desarrollo se documentaron las siguientes pruebas de la aplicación:
-
-- 209 pruebas unitarias.
-- 14 pruebas instrumentadas de componentes Compose.
-- 94,3 % de cobertura de líneas en repositorios, ViewModels y utilidades, según el alcance del informe JaCoCo. Este porcentaje no corresponde a la totalidad del código fuente.
-
 Los pagos y las estimaciones ambientales son simulados para fines académicos.
 
 ## 9. Descarga e instalación
