@@ -4,7 +4,7 @@
 
 Examen Transversal (ET) · Desarrollo Móvil (DSY1105) · Duoc UC · 2026
 
-[**Descargar APK firmado (Android)**](./app-release.apk?raw=true)
+[**Descargar versión de demostración local**](./CostoStock-DemoLocal-release.apk?raw=true) · [**Descargar versión AWS**](./CostoStock-AWS-release.apk?raw=true)
 
 ---
 
@@ -18,7 +18,7 @@ La solución busca reducir el desperdicio de productos, facilitar su retiro y of
 
 La aplicación permite que los proveedores publiquen ofertas con disponibilidad limitada, que los compradores las encuentren y adquieran, y que los administradores supervisen las cuentas y las publicaciones de la plataforma.
 
-El proceso de compra incluye la reserva de stock, el pago simulado y la generación de un voucher para retirar el producto. La aplicación incorpora además una estimación de CO₂ equivalente evitado, geolocalización y una consulta de las condiciones meteorológicas del punto de retiro.
+El proceso de compra incluye la validación del stock, el pago simulado y la generación de un voucher para retirar el producto. La aplicación incorpora además una estimación de CO₂ equivalente evitado, geolocalización y una consulta de las condiciones meteorológicas del punto de retiro.
 
 ### Funcionalidades por perfil
 
@@ -78,6 +78,8 @@ flowchart TD
 
 ### Flujo de compra y retiro
 
+El diagrama representa el flujo de la versión conectada al backend. En el modo local, la compra y el pago se simulan utilizando los datos almacenados en el dispositivo.
+
 ```mermaid
 flowchart TD
     A["Seleccionar una oferta"] --> B["Confirmar unidades y medio de pago"]
@@ -96,45 +98,23 @@ flowchart TD
     M --> N["Retiro registrado"]
 ```
 
-## 6. Arquitectura de la solución
+## 6. Diagrama general de la solución
 
-La aplicación Android utiliza Kotlin, Jetpack Compose y el patrón MVVM. Los ViewModels gestionan el estado de las pantallas y los repositorios coordinan el acceso a la API REST mediante Retrofit y el almacenamiento local mediante Room. DataStore conserva la información de sesión.
-
-El backend está compuesto por cuatro microservicios Spring Boot independientes. La configuración de evaluación utiliza Nginx en AWS EC2 para enrutar las solicitudes hacia los servicios correspondientes.
+CostoStock se presenta en dos modalidades. La versión conectada utiliza un backend de cuatro microservicios en AWS; la versión de demostración utiliza datos ficticios almacenados en el dispositivo con Room, lo que permite explorar las funcionalidades principales sin depender del servidor.
 
 ```mermaid
 flowchart TD
-    subgraph Android["Aplicación Android"]
-        UI["Interfaz · Jetpack Compose"] <--> VM["ViewModel"]
-        VM <--> R["Repositorios"]
-        R <--> ROOM[("Room")]
-        R <--> DS[("DataStore")]
-        R <--> RET["Retrofit"]
-    end
+    A["Aplicación Android · CostoStock"] --> B{"Versión instalada"}
+    B -->|Demo local| C["Room · Datos de demostración"]
+    B -->|AWS| D["Servidor AWS EC2 · Nginx"]
 
-    RET <-->|API REST| NG["Nginx · AWS EC2"]
-    RET <-->|Consulta meteorológica| MET["Open-Meteo API"]
-
-    subgraph Backend["Backend · Spring Boot"]
-        NG <--> U["ms-usuarios"]
-        NG <--> O["ms-ofertas"]
-        NG <--> C["ms-compras"]
-        NG <--> P["ms-pagos"]
-        C <--> O
-        C <--> P
-        U <--> DU[("BD usuarios")]
-        O <--> DO[("BD ofertas")]
-        C <--> DC[("BD compras")]
-        P <--> DP[("BD pagos")]
-    end
+    D --> E["Usuarios"]
+    D --> F["Ofertas"]
+    D --> G["Compras"]
+    D --> H["Pagos"]
 ```
 
-| Microservicio | Responsabilidad |
-| --- | --- |
-| Usuarios | Registro, autenticación, perfiles y administración de cuentas. |
-| Ofertas | Catálogo, publicaciones, aprobación y control de stock. |
-| Compras | Órdenes, reservas, historial, vouchers e indicadores de ventas. |
-| Pagos | Medios de pago y procesamiento de pagos en una pasarela simulada. |
+Los servicios complementarios de mapas y clima requieren conexión a Internet.
 
 ## 7. Tecnologías utilizadas
 
@@ -146,7 +126,6 @@ flowchart TD
 | Backend | Java 17, Spring Boot, JPA y H2, con configuración opcional para MySQL |
 | Servicios complementarios | Open-Meteo, OpenStreetMap y códigos QR |
 | Infraestructura | Docker Compose, Nginx y AWS EC2 |
-| Pruebas | JUnit, MockK, Mockito, MockMvc y JaCoCo |
 
 ## 8. Validación del desarrollo
 
@@ -156,14 +135,25 @@ Los pagos y las estimaciones ambientales son simulados para fines académicos.
 
 ## 9. Descarga e instalación
 
-El APK release firmado está incluido en este repositorio.
+El repositorio incluye dos versiones firmadas de la aplicación:
 
-1. [Descargar el APK firmado](./app-release.apk?raw=true).
+| Versión | APK | Requisitos |
+| --- | --- | --- |
+| **Demo local (recomendada para evaluación)** | [CostoStock-DemoLocal-release.apk](./CostoStock-DemoLocal-release.apk?raw=true) | No requiere el backend de AWS. Usa cuentas, ofertas y pagos simulados almacenados en el dispositivo. |
+| **Conectada a AWS** | [CostoStock-AWS-release.apk](./CostoStock-AWS-release.apk?raw=true) | Requiere conexión a Internet y que el backend de evaluación en AWS EC2 esté disponible. |
+
+### Pasos de instalación
+
+1. Descargar el APK correspondiente a la versión que se desea utilizar.
 2. Abrir el archivo en un dispositivo Android compatible (Android 7.0 / API 24 o superior).
 3. Autorizar la instalación desde el origen de descarga, si el sistema lo solicita.
 4. Instalar y abrir CostoStock.
 
-Para utilizar las funciones conectadas, el backend de evaluación debe estar disponible. El acceso de demostración puede coordinarse con el equipo de desarrollo. No se deben ingresar datos de tarjetas reales.
+Para probar la versión local, se pueden utilizar las cuentas de demostración incluidas en la pantalla de inicio de sesión. Los datos se mantienen en el dispositivo y no se sincronizan entre teléfonos.
+
+Ambas versiones utilizan el mismo identificador de aplicación, por lo que no se pueden instalar simultáneamente en un mismo dispositivo. Al cambiar de versión, es recomendable utilizar una instalación limpia en un equipo de pruebas para evitar mezclar los datos locales. Desinstalar una aplicación elimina sus datos locales.
+
+Los pagos son simulados para fines académicos. No se deben ingresar datos de tarjetas reales.
 
 ---
 
