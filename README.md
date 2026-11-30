@@ -139,7 +139,7 @@ El repositorio incluye dos versiones firmadas de la aplicación:
 
 | Versión | APK | Requisitos |
 | --- | --- | --- |
-| **Demo local (recomendada para evaluación)** | [CostoStock-DemoLocal-release.apk](./CostoStock-DemoLocal-release.apk?raw=true) | No requiere el backend de AWS. Usa cuentas, ofertas y pagos simulados almacenados en el dispositivo. |
+| **Demo local** | [CostoStock-DemoLocal-release.apk](./CostoStock-DemoLocal-release.apk?raw=true) | No requiere el backend de AWS. Usa cuentas, ofertas y pagos simulados almacenados en el dispositivo. |
 | **Conectada a AWS** | [CostoStock-AWS-release.apk](./CostoStock-AWS-release.apk?raw=true) | Requiere conexión a Internet y que el backend de evaluación en AWS EC2 esté disponible. |
 
 ### Pasos de instalación
